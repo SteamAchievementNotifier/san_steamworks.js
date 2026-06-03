@@ -10,25 +10,27 @@ pub mod client;
 extern crate lazy_static;
 
 #[napi]
-pub fn init(app_id: Option<u32>) -> core::result::Result<(), Error> {
+pub fn init(app_id: Option<u32>) -> Result<(), Error> {
     if client::has_client() {
         client::drop_client();
     }
 
-    let steam_client = app_id
-        .map(|app_id| Client::init_app(AppId(app_id)))
-        .unwrap_or_else(Client::init)
-        .map_err(|e| Error::from_reason(e.to_string()))?;
+    let steam_client = match app_id {
+        Some(app_id) => {
+            match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { Client::init_app(AppId(app_id)) })) {
+                Ok(Ok(client)) => client,
+                Ok(Err(err)) => return Err(Error::from_reason(err.to_string())),
+                Err(_) => return Err(Error::from_reason(format!("Invalid or unsupported AppId: {app_id}")))
+            }
+        },
+        None => Client::init().map_err(|e| Error::from_reason(e.to_string()))?,
+    };
 
     steam_client.user_stats().request_user_stats(steam_client.user().steam_id().raw());
     steam_client.user_stats().request_global_achievement_percentages(move|result|{
         match result {
-            Ok(id) => {
-                info!("GlobalAchievementPercentagesReady callback recieved for AppId {:?}",id);
-            },
-            Err(err) => {
-                error!("Error calling RequestGlobalAchievementPercentages: {:?}",err);
-            },
+            Ok(id) => info!("GlobalAchievementPercentagesReady callback recieved for AppId {:?}",id),
+            Err(err) => error!("Error calling RequestGlobalAchievementPercentages: {:?}",err),
         }
     });
 
