@@ -7,7 +7,7 @@ pub mod wininfo {
             use std::os::windows::process::CommandExt;
             const CREATENOWINDOW: u32 = 0x08000000;
 
-            let cmd = format!("Get-Process | where {{ $_.Id -eq {} }} | select -ExpandProperty MainWindowTitle",pid);
+            let cmd = format!("[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Get-Process | where {{ $_.Id -eq {} }} | select -ExpandProperty MainWindowTitle",pid);
 
             let output = Command::new("powershell")
                 .creation_flags(CREATENOWINDOW)
