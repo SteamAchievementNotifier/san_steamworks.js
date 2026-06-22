@@ -222,6 +222,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "90ed8c1e510134f979dbc4f070f87d4313098b704861a105fe34231c70a3901c"
 
 [[package]]
+name = "logrs"
+version = "0.0.1"
+dependencies = [
+ "chrono",
+ "fern",
+ "log",
+]
+
+[[package]]
 name = "memchr"
 version = "2.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -479,13 +488,12 @@ source = "git+https://github.com/SteamAchievementNotifier/san_steamworks-rs.git#
 
 [[package]]
 name = "steamworksjs"
-version = "0.0.1"
+version = "0.3.1"
 dependencies = [
- "chrono",
- "fern",
  "glob",
  "lazy_static",
  "log",
+ "logrs",
  "napi",
  "napi-build",
  "napi-derive",
